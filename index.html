@@ -1,0 +1,658 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Ultimate Enterprise Security Scanner</title>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+
+      body { 
+        font-family: 'Segoe UI', Arial, sans-serif; 
+        background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+        min-height: 100vh;
+        padding: 20px;
+      }
+
+      .container {
+        max-width: 1600px;
+        margin: 0 auto;
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 15px 50px rgba(0,0,0,0.4);
+        overflow: hidden;
+      }
+
+      .header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 40px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .header h1 { font-size: 32px; margin-bottom: 10px; }
+      .header p { opacity: 0.9; font-size: 14px; }
+
+      .user-info {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        background: rgba(255,255,255,0.1);
+        padding: 15px 20px;
+        border-radius: 8px;
+      }
+
+      .role-badge {
+        background: rgba(255,255,255,0.3);
+        padding: 8px 16px;
+        border-radius: 20px;
+        font-weight: bold;
+        font-size: 13px;
+      }
+
+      .logout-btn {
+        background: #ff6b6b;
+        color: white;
+        padding: 10px 20px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: all 0.3s;
+      }
+
+      .logout-btn:hover { background: #ff5252; transform: translateY(-2px); }
+
+      .content { padding: 40px; }
+
+      .scan-section {
+        background: #f8f9fa;
+        padding: 30px;
+        border-radius: 12px;
+        margin-bottom: 30px;
+        border-left: 5px solid #667eea;
+      }
+
+      .scan-section h2 {
+        color: #333;
+        margin-bottom: 20px;
+        font-size: 20px;
+      }
+
+      .form-group {
+        margin-bottom: 20px;
+      }
+
+      label {
+        display: block;
+        margin-bottom: 10px;
+        font-weight: bold;
+        color: #333;
+      }
+
+      input[type=text] {
+        width: 100%;
+        padding: 12px;
+        border: 2px solid #ddd;
+        border-radius: 8px;
+        font-size: 14px;
+        transition: all 0.3s;
+      }
+
+      input[type=text]:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+      }
+
+      .checkbox-group {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 15px;
+      }
+
+      .checkbox-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      input[type=checkbox] {
+        width: 18px;
+        height: 18px;
+        cursor: pointer;
+      }
+
+      .checkbox-item label {
+        margin: 0;
+        cursor: pointer;
+        font-weight: normal;
+      }
+
+      .scan-button {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 14px 40px;
+        border: none;
+        border-radius: 8px;
+        font-size: 16px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: all 0.3s;
+        width: 100%;
+      }
+
+      .scan-button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+      }
+
+      .error {
+        background: #ffe6e6;
+        border: 2px solid #ff6b6b;
+        color: #c92a2a;
+        padding: 15px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+      }
+
+      /* URL SAFETY ANALYSIS SECTION */
+      .url-safety-section {
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        border: 2px solid #667eea;
+        border-radius: 12px;
+        padding: 25px;
+        margin-bottom: 30px;
+      }
+
+      .url-safety-section h3 {
+        color: #667eea;
+        margin-bottom: 20px;
+        font-size: 20px;
+        border-left: 4px solid #667eea;
+        padding-left: 15px;
+      }
+
+      .safety-score {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        margin-bottom: 25px;
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+      }
+
+      .score-circle {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 36px;
+        font-weight: bold;
+        color: white;
+        min-width: 120px;
+      }
+
+      .score-circle.safe { background: linear-gradient(135deg, #51cf66 0%, #37b24d 100%); }
+      .score-circle.warning { background: linear-gradient(135deg, #ffd43b 0%, #fab005 100%); }
+      .score-circle.danger { background: linear-gradient(135deg, #ff6b6b 0%, #fa5252 100%); }
+
+      .score-info h4 { margin-bottom: 10px; }
+      .score-info p { font-size: 14px; color: #666; line-height: 1.6; }
+
+      .url-component {
+        background: white;
+        border-left: 4px solid #667eea;
+        padding: 20px;
+        margin-bottom: 15px;
+        border-radius: 8px;
+      }
+
+      .component-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+      }
+
+      .component-name {
+        font-weight: bold;
+        font-size: 16px;
+        color: #333;
+      }
+
+      .severity-badge {
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-weight: bold;
+        font-size: 12px;
+      }
+
+      .severity-safe { background: #e6ffe6; color: #2f9e44; }
+      .severity-warning { background: #fff3e0; color: #f57f17; }
+      .severity-critical { background: #ffe6e6; color: #c92a2a; }
+      .severity-error { background: #f4f4f4; color: #333; }
+      .severity-info { background: #e3f2fd; color: #1565c0; }
+
+      .component-value {
+        background: #f8f9fa;
+        padding: 10px;
+        border-radius: 6px;
+        margin-bottom: 12px;
+        font-family: 'Courier New', monospace;
+        font-size: 13px;
+        word-break: break-all;
+        color: #333;
+      }
+
+      .issues-list {
+        margin-top: 12px;
+      }
+
+      .issue-item {
+        background: #ffe6e6;
+        border-left: 3px solid #ff6b6b;
+        padding: 10px;
+        margin: 8px 0;
+        border-radius: 4px;
+        font-size: 13px;
+        color: #c92a2a;
+      }
+
+      .recommendation-item {
+        background: #e6ffe6;
+        border-left: 3px solid #51cf66;
+        padding: 10px;
+        margin: 8px 0;
+        border-radius: 4px;
+        font-size: 13px;
+        color: #2f9e44;
+      }
+
+      .results-section {
+        background: white;
+        border: 2px solid #e9ecef;
+        border-radius: 12px;
+        padding: 30px;
+        margin-bottom: 30px;
+      }
+
+      .results-section h3 {
+        color: #667eea;
+        margin-bottom: 20px;
+        font-size: 20px;
+        border-left: 4px solid #667eea;
+        padding-left: 15px;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 15px;
+      }
+
+      th, td {
+        padding: 12px;
+        text-align: left;
+        border-bottom: 1px solid #e9ecef;
+      }
+
+      th {
+        background: #f8f9fa;
+        font-weight: bold;
+        color: #333;
+      }
+
+      tr:hover { background: #f8f9fa; }
+
+      .vuln-yes {
+        background: #ffe6e6;
+        color: #c92a2a;
+        padding: 6px 12px;
+        border-radius: 4px;
+        font-weight: bold;
+      }
+
+      .vuln-no {
+        background: #e6ffe6;
+        color: #2f9e44;
+        padding: 6px 12px;
+        border-radius: 4px;
+        font-weight: bold;
+      }
+
+      code {
+        background: #f4f4f4;
+        padding: 2px 6px;
+        border-radius: 3px;
+        font-family: 'Courier New', monospace;
+        font-size: 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <div>
+          <h1>🛡️ ULTIMATE Enterprise Security Scanner</h1>
+          <p>Advanced OWASP Top 10 + URL Safety Analysis</p>
+        </div>
+        <div class="user-info">
+          <div>
+            <small>User: <strong>{{ username }}</strong></small>
+            <span class="role-badge">{{ role | upper }}</span>
+          </div>
+          <form method="GET" action="/logout" style="margin: 0;">
+            <button type="submit" class="logout-btn">Logout</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="scan-section">
+          <h2>🔍 Target URL Security Analysis</h2>
+
+          <form method="post">
+            <div class="form-group">
+              <label for="target">Target URL (with full path)</label>
+              <input type="text" id="target" name="target" 
+                     placeholder="https://example.com/api/users?id=123" 
+                     value="{{ target or '' }}" required />
+              <small style="color: #666; display: block; margin-top: 8px;">
+                💡 Tip: Include full URL with path and parameters for complete analysis
+              </small>
+            </div>
+
+            <div class="form-group">
+              <label>Vulnerability Scans</label>
+              <div class="checkbox-group">
+                <div class="checkbox-item">
+                  <input type="checkbox" id="all" name="scan_types" value="all" 
+                         onchange="document.querySelectorAll('input[name=scan_types]:not(#all)').forEach(el => el.checked = this.checked)">
+                  <label for="all">🎯 Scan All</label>
+                </div>
+                <div class="checkbox-item">
+                  <input type="checkbox" id="xss" name="scan_types" value="xss">
+                  <label for="xss">🔴 XSS</label>
+                </div>
+                <div class="checkbox-item">
+                  <input type="checkbox" id="sql" name="scan_types" value="sql">
+                  <label for="sql">🔴 SQL Injection</label>
+                </div>
+                <div class="checkbox-item">
+                  <input type="checkbox" id="command" name="scan_types" value="command">
+                  <label for="command">🔴 Command Injection</label>
+                </div>
+                <div class="checkbox-item">
+                  <input type="checkbox" id="nosql" name="scan_types" value="nosql">
+                  <label for="nosql">🔴 NoSQL Injection</label>
+                </div>
+                <div class="checkbox-item">
+                  <input type="checkbox" id="auth" name="scan_types" value="auth">
+                  <label for="auth">🟠 Auth Bypass</label>
+                </div>
+                <div class="checkbox-item">
+                  <input type="checkbox" id="data" name="scan_types" value="data">
+                  <label for="data">🟠 Data Exposure</label>
+                </div>
+                <div class="checkbox-item">
+                  <input type="checkbox" id="access" name="scan_types" value="access">
+                  <label for="access">🟠 Access Control</label>
+                </div>
+                <div class="checkbox-item">
+                  <input type="checkbox" id="config" name="scan_types" value="config">
+                  <label for="config">🟡 Misconfiguration</label>
+                </div>
+                <div class="checkbox-item">
+                  <input type="checkbox" id="components" name="scan_types" value="components">
+                  <label for="components">🟡 Components</label>
+                </div>
+                <div class="checkbox-item">
+                  <input type="checkbox" id="crypto" name="scan_types" value="crypto">
+                  <label for="crypto">🟡 Crypto Failures</label>
+                </div>
+              </div>
+            </div>
+
+            <button type="submit" class="scan-button">▶️ START ENTERPRISE SCAN</button>
+          </form>
+        </div>
+
+        {% if error %}
+          <div class="error">{{ error }}</div>
+        {% endif %}
+
+        {% if results %}
+          <!-- URL SAFETY ANALYSIS - ALWAYS SHOWN FIRST -->
+          {% if results.url_safety and not results.url_safety.error %}
+            <div class="url-safety-section">
+              <h3>🔐 URL SAFETY ANALYSIS - Which Parts Are Safe?</h3>
+
+              {% set safety = results.url_safety %}
+
+              <!-- SAFETY SCORE -->
+              <div class="safety-score">
+                <div class="score-circle {% if safety.safety_score >= 70 %}safe{% elif safety.safety_score >= 40 %}warning{% else %}danger{% endif %}">
+                  {{ safety.safety_score | int }}%
+                </div>
+                <div class="score-info">
+                  <h4>Overall Safety Score: {{ safety.overall_severity }}</h4>
+                  <p>
+                    {% if safety.overall_severity == 'SAFE' %}
+                    ✓ URL appears secure with no major issues detected.
+                    {% elif safety.overall_severity == 'INFO' %}
+                    ℹ️ URL has minor informational items to note.
+                    {% elif safety.overall_severity == 'WARNING' %}
+                    ⚠️ URL has potential security concerns that should be addressed.
+                    {% elif safety.overall_severity == 'CRITICAL' %}
+                    🔴 URL has critical security vulnerabilities!
+                    {% elif safety.overall_severity == 'ERROR' %}
+                    ❌ URL has errors or invalid configuration.
+                    {% endif %}
+                  </p>
+                </div>
+              </div>
+
+              <!-- PROTOCOL ANALYSIS -->
+              <div class="url-component">
+                <div class="component-header">
+                  <span class="component-name">🌐 Protocol</span>
+                  <span class="severity-badge severity-{{ safety.protocol.severity | lower }}">{{ safety.protocol.severity }}</span>
+                </div>
+                <div class="component-value">{{ safety.protocol.scheme }}</div>
+                {% if safety.protocol.issues %}
+                  <div class="issues-list">
+                    {% for issue in safety.protocol.issues %}
+                      <div class="issue-item">⚠️ {{ issue }}</div>
+                    {% endfor %}
+                  </div>
+                {% endif %}
+                {% if safety.protocol.recommendations %}
+                  <div class="issues-list">
+                    {% for rec in safety.protocol.recommendations %}
+                      <div class="recommendation-item">✓ {{ rec }}</div>
+                    {% endfor %}
+                  </div>
+                {% endif %}
+              </div>
+
+              <!-- DOMAIN ANALYSIS -->
+              <div class="url-component">
+                <div class="component-header">
+                  <span class="component-name">🏠 Domain</span>
+                  <span class="severity-badge severity-{{ safety.domain.severity | lower }}">{{ safety.domain.severity }}</span>
+                </div>
+                <div class="component-value">{{ safety.domain.domain }}</div>
+                {% if safety.domain.issues %}
+                  <div class="issues-list">
+                    {% for issue in safety.domain.issues %}
+                      <div class="issue-item">⚠️ {{ issue }}</div>
+                    {% endfor %}
+                  </div>
+                {% endif %}
+              </div>
+
+              <!-- PORT ANALYSIS -->
+              <div class="url-component">
+                <div class="component-header">
+                  <span class="component-name">🔌 Port</span>
+                  <span class="severity-badge severity-{{ safety.port.severity | lower }}">{{ safety.port.severity }}</span>
+                </div>
+                <div class="component-value">{{ safety.port.port }}</div>
+                {% if safety.port.issues %}
+                  <div class="issues-list">
+                    {% for issue in safety.port.issues %}
+                      <div class="issue-item">⚠️ {{ issue }}</div>
+                    {% endfor %}
+                  </div>
+                {% endif %}
+              </div>
+
+              <!-- PATH ANALYSIS -->
+              <div class="url-component">
+                <div class="component-header">
+                  <span class="component-name">📁 Path</span>
+                  <span class="severity-badge severity-{{ safety.path.severity | lower }}">{{ safety.path.severity }}</span>
+                </div>
+                <div class="component-value">{{ safety.path.path }}</div>
+                {% if safety.path.components %}
+                  <div style="background: #f8f9fa; padding: 10px; border-radius: 6px; margin: 10px 0;">
+                    <strong>Path Components:</strong>
+                    {% for comp in safety.path.components %}
+                      {% if comp %}
+                        <code>/{{ comp }}</code>
+                      {% endif %}
+                    {% endfor %}
+                  </div>
+                {% endif %}
+                {% if safety.path.issues %}
+                  <div class="issues-list">
+                    {% for issue in safety.path.issues %}
+                      <div class="issue-item">⚠️ {{ issue }}</div>
+                    {% endfor %}
+                  </div>
+                {% endif %}
+              </div>
+
+              <!-- QUERY PARAMETERS ANALYSIS -->
+              <div class="url-component">
+                <div class="component-header">
+                  <span class="component-name">🔍 Query Parameters</span>
+                  <span class="severity-badge severity-{{ safety.query_params.severity | lower }}">{{ safety.query_params.severity }}</span>
+                </div>
+                {% if safety.query_params.param_count %}
+                  <div style="background: #f8f9fa; padding: 10px; border-radius: 6px; margin-bottom: 12px;">
+                    <strong>Total Parameters: {{ safety.query_params.param_count }}</strong>
+                  </div>
+
+                  {% for param in safety.query_params.parameters %}
+                    <div style="background: #f9f9f9; padding: 10px; border-radius: 6px; margin: 10px 0;">
+                      <div style="font-weight: bold; color: #333;">{{ param.name }}:</div>
+                      <code style="display: block; margin-top: 5px;">{{ param.value }}</code>
+                      {% if param.issues %}
+                        {% for issue in param.issues %}
+                          <div class="issue-item" style="margin-top: 5px;">⚠️ {{ issue }}</div>
+                        {% endfor %}
+                      {% endif %}
+                    </div>
+                  {% endfor %}
+                {% else %}
+                  <div class="component-value">No query parameters</div>
+                {% endif %}
+                {% if safety.query_params.issues %}
+                  <div class="issues-list">
+                    {% for issue in safety.query_params.issues %}
+                      <div class="issue-item">⚠️ {{ issue }}</div>
+                    {% endfor %}
+                  </div>
+                {% endif %}
+              </div>
+
+              <!-- FRAGMENT ANALYSIS -->
+              <div class="url-component">
+                <div class="component-header">
+                  <span class="component-name">🏷️ Fragment (#)</span>
+                  <span class="severity-badge severity-{{ safety.fragment.severity | lower }}">{{ safety.fragment.severity }}</span>
+                </div>
+                <div class="component-value">{{ safety.fragment.fragment }}</div>
+                {% if safety.fragment.issues %}
+                  <div class="issues-list">
+                    {% for issue in safety.fragment.issues %}
+                      <div class="issue-item">⚠️ {{ issue }}</div>
+                    {% endfor %}
+                  </div>
+                {% endif %}
+              </div>
+            </div>
+          {% endif %}
+
+          <!-- VULNERABILITY SCAN RESULTS -->
+          {% if results.xss or results.sql or results.command %}
+            <div class="results-section">
+              <h3>🔬 Vulnerability Scan Results</h3>
+
+              {% if results.xss %}
+                <h4 style="color: #333; margin: 20px 0 15px 0; padding-bottom: 10px; border-bottom: 2px solid #667eea;">
+                  🔴 Cross-Site Scripting (XSS) - {{ results.xss | length }} Payloads Tested
+                </h4>
+                {% set xss_vuln_count = results.xss | selectattr('2') | list | length %}
+                <div style="background: #ffe6e6; padding: 10px; border-radius: 6px; margin-bottom: 15px;">
+                  Vulnerable: <strong>{{ xss_vuln_count }}</strong> / {{ results.xss | length }}
+                </div>
+                {% for payload, checks in results.xss %}
+                  <div style="background: #f9f9f9; padding: 15px; border-left: 3px solid #ff6b6b; margin: 10px 0; border-radius: 6px;">
+                    <code>{{ payload[:60] }}</code>
+                    <div style="margin-top: 10px; font-size: 13px;">
+                      {% for item in checks %}
+                        {% if item[0] != 'error' %}
+                          <div>{{ item[0] }}: {% if item[2] %}<span style="color: #c92a2a; font-weight: bold;">⚠️ VULNERABLE</span>{% else %}<span style="color: #2f9e44;">✓ Safe</span>{% endif %}</div>
+                        {% endif %}
+                      {% endfor %}
+                    </div>
+                  </div>
+                {% endfor %}
+              {% endif %}
+
+              {% if results.sql %}
+                <h4 style="color: #333; margin: 20px 0 15px 0; padding-bottom: 10px; border-bottom: 2px solid #667eea;">
+                  🔴 SQL Injection - {{ results.sql | length }} Payloads Tested
+                </h4>
+                {% set sql_vuln = results.sql | selectattr('vulnerable') | list | length %}
+                <div style="background: #ffe6e6; padding: 10px; border-radius: 6px; margin-bottom: 15px;">
+                  Vulnerable: <strong>{{ sql_vuln }}</strong> / {{ results.sql | length }}
+                </div>
+                <table>
+                  <tr>
+                    <th>Payload</th>
+                    <th>Status</th>
+                    <th>Result</th>
+                  </tr>
+                  {% for finding in results.sql[:5] %}
+                    <tr>
+                      <td><code>{{ finding.payload }}</code></td>
+                      <td>{{ finding.status }}</td>
+                      <td>{% if finding.vulnerable %}<span class="vuln-yes">VULNERABLE</span>{% else %}<span class="vuln-no">Safe</span>{% endif %}</td>
+                    </tr>
+                  {% endfor %}
+                </table>
+              {% endif %}
+
+              {% if results.command %}
+                <h4 style="color: #333; margin: 20px 0 15px 0; padding-bottom: 10px; border-bottom: 2px solid #667eea;">
+                  🔴 Command Injection - {{ results.command | length }} Payloads Tested
+                </h4>
+                {% set cmd_vuln = results.command | selectattr('vulnerable') | list | length %}
+                <div style="background: #ffe6e6; padding: 10px; border-radius: 6px; margin-bottom: 15px;">
+                  Vulnerable: <strong>{{ cmd_vuln }}</strong> / {{ results.command | length }}
+                </div>
+              {% endif %}
+            </div>
+          {% endif %}
+        {% endif %}
+      </div>
+    </div>
+  </body>
+</html>
